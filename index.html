@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="PageLink shows this week's links from a Google Sheet you own. No tracking.">
+  <title>PageLink</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self'; img-src 'self' data: https:; connect-src 'self' https://docs.google.com; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'">
+  <script>
+    (function () {
+      // Project site: set REPO_NAME to the GitHub repository name.
+      // User site (https://adamwright721.github.io/ with repo adamwright721.github.io): set REPO_NAME to "".
+      // Keep this line identical in index.html and 404.html.
+      var REPO_NAME = "pagelink";
+      var onGithub = /\.github\.io$/.test(location.hostname);
+      var prefix = onGithub && REPO_NAME ? "/" + REPO_NAME : "";
+      if (location.search.indexOf("?/") === 0) {
+        var raw = location.search.slice(2);
+        var amp = raw.indexOf("&");
+        var pathPart = (amp === -1 ? raw : raw.slice(0, amp)).replace(/~and~/g, "&");
+        var extra = amp === -1 ? "" : "?" + raw.slice(amp + 1).replace(/~and~/g, "&");
+        history.replaceState(null, "", prefix + "/" + pathPart + extra + location.hash);
+      }
+      document.write('<base href="' + (prefix || "") + '/">');
+    })();
+  </script>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <main id="app">
+    <p class="loading">Loading this week's links…</p>
+  </main>
+  <noscript>
+    <p>PageLink needs JavaScript to read the Google Sheet. It still sets no tracking cookies.</p>
+  </noscript>
+  <script src="vendor/qrcode-generator.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

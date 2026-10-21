@@ -1,0 +1,8 @@
+title,url,start_date,end_date,pinned,category
+Sunday livestream,https://example.com/live,,,Y,livestream
+Service times,https://example.com/times,,,N,visit
+Plan a visit,https://example.com/visit,,,N,visit
+Youth weekend,https://example.com/youth,2099-06-01,2099-06-02,N,event
+Old picnic,https://example.com/picnic,2020-06-01,2020-06-02,N,event
+,https://example.com/no-title,,,N,event
+Sneaky button,javascript:alert(1),,,N,event

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>PageLink</title>
+  <script>
+    (function () {
+      // Keep REPO_NAME identical to index.html.
+      var REPO_NAME = "pagelink";
+      var onGithub = /\.github\.io$/.test(location.hostname);
+      var prefix = onGithub && REPO_NAME ? "/" + REPO_NAME : "";
+      var path = location.pathname;
+      var rest;
+      if (prefix && (path === prefix || path === prefix + "/")) rest = "";
+      else if (prefix && path.indexOf(prefix + "/") === 0) rest = path.slice(prefix.length + 1);
+      else rest = path.replace(/^\//, "");
+      if (!rest) return;
+      var query = location.search ? "&" + location.search.slice(1).replace(/&/g, "~and~") : "";
+      location.replace(location.protocol + "//" + location.host + prefix + "/?/" + rest.replace(/&/g, "~and~") + query + location.hash);
+    })();
+  </script>
+</head>
+<body>
+  <p>Opening PageLink…</p>
+</body>
+</html>

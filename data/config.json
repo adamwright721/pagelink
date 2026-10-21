@@ -1,0 +1,10 @@
+{
+  "pages": [
+    {
+      "slug": "example",
+      "example": true,
+      "links": "data/example/links.csv",
+      "settings": "data/example/settings.csv"
+    }
+  ]
+}
