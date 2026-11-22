@@ -101,7 +101,39 @@ Paste the page link into Settings, next to `page_url`, so the Planner can write 
 
 Edit the Links tab when the livestream, event, or special changes. Reload the public page after up to 10 minutes. You do not log in to PageLink, and you do not publish again.
 
-If the sheet is later made private, a phone that already opened the page keeps the last good copy for 24 hours, then shows "Links are being updated." A person who has never opened it sees that message right away. GitHub Pages has no server to store one shared backup.
+If the sheet is later made private, a phone that already opened the page keeps the last good copy for 24 hours, then shows "Links are loading / unavailable." A person who has never opened it sees that message right away. GitHub Pages has no server to store one shared backup.
+
+## Memorial Baptist Church
+
+The first live church page is `memorial-baptist`. It reads Google Sheet `1zADZ08dy4UzIbJKK9gGuMWLsLTHbWGvMVvmwv6p8F4I` through the gviz CSV addresses for the Links and Settings tabs. The Planner tab stays in the sheet and is not shown on the page.
+
+Until that sheet is shared as **Anyone with the link → Viewer**, the page shows **Links are loading / unavailable** with the church name and the tagline "You're among friends." After it is shared, hidden rows (`Show` is FALSE) drop off, and the rest sort by `Order`.
+
+Links columns: `Order`, `Show`, `Label`, `Subtitle`, `URL`, `Icon`. Icons: map, clock, heart, message, people, play, live, directions, email, facebook.
+
+Settings rows: `Title`, `Tagline`, `Address`, `Phone`, `HeaderColor`, `LogoURL`, `Website`, `Email`.
+
+On GitHub Pages the church page is [https://adamwright721.github.io/pagelink/memorial-baptist/](https://adamwright721.github.io/pagelink/memorial-baptist/).
+
+### Add another church or business
+
+1. Copy the sheet and share it as Anyone with the link, Viewer.
+2. Add a block to `data/config.json` and push:
+
+```json
+{
+  "slug": "grace-ocala",
+  "sheetId": "THE_SHEET_ID",
+  "layout": "card",
+  "title": "Grace Chapel",
+  "tagline": "Sundays at 10",
+  "headerColor": "#223855"
+}
+```
+
+The page is then `/grace-ocala`. The title, tagline, and color in the file are only the standby text while the sheet cannot be read. The sheet wins once it is shared.
+
+You can also open `/?sheet=THE_SHEET_ID` with no config edit. That address works as soon as the sheet is shared.
 
 Zero current links still shows your name plus Call and Text, and the words "No links this week."
 

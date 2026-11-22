@@ -52,7 +52,8 @@ export async function fetchCsv(fetchImpl, url, { timeoutMs = 15000 } = {}) {
       referrerPolicy: "no-referrer",
       signal: controller?.signal,
     });
-    if (!response.ok) {
+    const finalUrl = String(response.url || url);
+    if (!response.ok || /accounts\.google\.com|ServiceLogin/i.test(finalUrl)) {
       const error = new Error(`status ${response.status}`);
       error.code = "unread";
       throw error;

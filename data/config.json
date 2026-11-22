@@ -5,6 +5,14 @@
       "example": true,
       "links": "data/example/links.csv",
       "settings": "data/example/settings.csv"
+    },
+    {
+      "slug": "memorial-baptist",
+      "sheetId": "1zADZ08dy4UzIbJKK9gGuMWLsLTHbWGvMVvmwv6p8F4I",
+      "layout": "card",
+      "title": "Memorial Baptist Church",
+      "tagline": "You're among friends.",
+      "headerColor": "#223855"
     }
   ]
 }

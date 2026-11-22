@@ -16,12 +16,59 @@ export function parseSettings(csvText) {
   return settings;
 }
 
+export function sanitizeColor(value, fallback = "#223855") {
+  const raw = String(value ?? "").trim();
+  if (/^#[0-9a-fA-F]{6}$/.test(raw) || /^#[0-9a-fA-F]{3}$/.test(raw)) return raw;
+  return fallback;
+}
+
+function columnIndex(header, name) {
+  const exact = header.indexOf(name);
+  if (exact >= 0) return exact;
+  return header.findIndex((item) => item.startsWith(`${name} `) || item.startsWith(`${name}(`));
+}
+
+function isHidden(value) {
+  const flag = String(value ?? "").trim().toLowerCase();
+  return flag === "false" || flag === "0" || flag === "no" || flag === "n" || flag === "hide" || flag === "hidden";
+}
+
+function parseShownLinks(rows, header) {
+  const orderI = columnIndex(header, "order");
+  const showI = columnIndex(header, "show");
+  const labelI = columnIndex(header, "label");
+  const subtitleI = columnIndex(header, "subtitle");
+  const urlI = columnIndex(header, "url");
+  const iconI = columnIndex(header, "icon");
+  const records = [];
+  for (let i = 1; i < rows.length; i++) {
+    const row = rows[i];
+    const record = {
+      sheetRow: i + 1,
+      order: cell(row, orderI),
+      show: cell(row, showI),
+      title: cell(row, labelI),
+      subtitle: cell(row, subtitleI),
+      url: cell(row, urlI),
+      icon: cell(row, iconI).toLowerCase(),
+    };
+    const filled = [record.order, record.show, record.title, record.subtitle, record.url, record.icon]
+      .some((value) => value !== "");
+    if (!filled) continue;
+    records.push(record);
+  }
+  return { schema: "card", records, headerProblem: "" };
+}
+
 export function parseLinkRows(csvText) {
   const rows = parseCsv(csvText);
   if (rows.length === 0) {
     return { records: [], headerProblem: "The Links tab is empty." };
   }
-  const header = rows[0].map((cell) => String(cell).trim().toLowerCase());
+  const header = rows[0].map((item) => String(item).trim().toLowerCase());
+  if (header.includes("label") && header.includes("url")) {
+    return parseShownLinks(rows, header);
+  }
   const titleI = header.indexOf("title");
   const urlI = header.indexOf("url");
   if (titleI < 0 || urlI < 0) {
@@ -48,7 +95,7 @@ export function parseLinkRows(csvText) {
     if (!filled) continue;
     records.push(record);
   }
-  return { records, headerProblem: "" };
+  return { schema: "rows", records, headerProblem: "" };
 }
 
 function cell(row, index) {
@@ -101,6 +148,116 @@ function isPinned(value) {
   return flag === "y" || flag === "yes" || flag === "true" || flag === "1";
 }
 
+function settingValue(settings, ...keys) {
+  for (const key of keys) {
+    if (settings[key]) return settings[key];
+  }
+  return "";
+}
+
+function emailHref(value) {
+  const email = String(value ?? "").trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return "";
+  return `mailto:${email}`;
+}
+
+function buildCardModel(settings, records, options, now, today, timezone) {
+  const problems = [];
+  const logoSource = settingValue(settings, "logo_url", "logourl");
+  let logoUrl = "";
+  if (logoSource) {
+    const logo = classifyUrl(logoSource);
+    if (logo.ok && logo.href.startsWith("https://")) logoUrl = logo.href;
+    else {
+      problems.push({
+        row: null,
+        title: "LogoURL",
+        message: "logo URL must start with https. The logo was skipped.",
+      });
+    }
+  }
+
+  const websiteSource = settingValue(settings, "website");
+  let websiteHref = "";
+  if (websiteSource) {
+    const website = classifyUrl(websiteSource);
+    if (website.ok && (website.href.startsWith("https://") || website.href.startsWith("http://"))) {
+      websiteHref = website.href;
+    }
+  }
+
+  const candidates = [];
+  for (const record of records) {
+    if (isHidden(record.show)) continue;
+    if (!record.title) {
+      problems.push({ row: record.sheetRow, title: "", message: "missing title" });
+      continue;
+    }
+    const url = classifyUrl(record.url);
+    if (!url.ok) {
+      problems.push({ row: record.sheetRow, title: record.title, message: url.reason });
+      continue;
+    }
+    const orderNumber = Number(record.order);
+    candidates.push({
+      title: record.title,
+      subtitle: record.subtitle,
+      href: url.href,
+      icon: record.icon,
+      order: Number.isFinite(orderNumber) ? orderNumber : Number.POSITIVE_INFINITY,
+      sheetOrder: record.sheetRow,
+    });
+  }
+
+  candidates.sort((a, b) => a.order - b.order || a.sheetOrder - b.sheetOrder);
+  const overflow = Math.max(0, candidates.length - MAX_ACTIVE);
+  if (overflow > 0) {
+    problems.push({
+      row: null,
+      title: "",
+      message: `${candidates.length} active links; showing the first ${MAX_ACTIVE}.`,
+    });
+  }
+
+  const orgName = settingValue(settings, "org_name", "title") || "Links";
+  const phone = settingValue(settings, "phone");
+  const address = settingValue(settings, "address");
+  return {
+    fatal: "",
+    layout: "card",
+    example: Boolean(options.example) || orgName.toUpperCase().startsWith("EXAMPLE"),
+    orgName,
+    tagline: settingValue(settings, "tagline"),
+    accent: "navy",
+    headerColor: sanitizeColor(settingValue(settings, "headercolor", "header_color")),
+    logoUrl,
+    phoneDisplay: phone,
+    phoneHref: phoneHref("tel", phone),
+    textDisplay: "",
+    textHref: "",
+    directionsHref: directionsHref(address),
+    address,
+    email: settingValue(settings, "email"),
+    emailHref: emailHref(settingValue(settings, "email")),
+    websiteHref,
+    links: candidates.slice(0, MAX_ACTIVE).map((link) => ({
+      title: link.title,
+      subtitle: link.subtitle,
+      href: link.href,
+      icon: link.icon,
+      category: "",
+      pinned: false,
+    })),
+    problems,
+    overflow,
+    emptyMessage: candidates.length === 0 ? EMPTY_MESSAGE : "",
+    today,
+    timezone,
+    pageUrl: options.pageUrl || "",
+    stale: Boolean(options.stale),
+  };
+}
+
 export function buildPageModel(settingsText, linksText, options = {}) {
   const settings = parseSettings(settingsText);
   const parsed = parseLinkRows(linksText);
@@ -114,6 +271,10 @@ export function buildPageModel(settingsText, linksText, options = {}) {
       fatal: parsed.headerProblem,
       problems: [{ row: null, title: "", message: parsed.headerProblem }],
     };
+  }
+
+  if (parsed.schema === "card") {
+    return buildCardModel(settings, parsed.records, options, now, today, timezone);
   }
 
   const accentRaw = String(settings.accent || "").trim().toLowerCase();

@@ -1,4 +1,6 @@
+import { iconSvg } from "./icons.js";
 import { EMPTY_MESSAGE, UPDATING_MESSAGE } from "./messages.js";
+import { sanitizeColor } from "./model.js";
 
 export function escapeHtml(value) {
   return String(value ?? "")
@@ -67,7 +69,23 @@ export function renderLoading() {
   return shell("", `<article class="card" aria-busy="true"><p class="loading">Loading this week's links…</p></article>`);
 }
 
-export function renderUpdating() {
+export function renderUpdating(hint = {}) {
+  if (hint.layout === "card") {
+    return renderLinkPage({
+      unavailable: true,
+      orgName: hint.title || "Links",
+      tagline: hint.tagline || "",
+      headerColor: sanitizeColor(hint.headerColor),
+      logoUrl: "",
+      address: "",
+      phoneDisplay: "",
+      phoneHref: "",
+      directionsHref: "",
+      emailHref: "",
+      websiteHref: "",
+      links: [],
+    });
+  }
   return shell("", `<article class="card accent-pine" data-state="updating">
     <h1>${UPDATING_MESSAGE}</h1>
     <p class="tagline">The sheet could not be read just now. If you own it, check that sharing is still set to anyone with the link can view.</p>
@@ -83,7 +101,94 @@ export function renderMissing() {
   </article>`);
 }
 
+function initials(name) {
+  const parts = String(name ?? "").split(/\s+/).filter(Boolean);
+  const letters = `${parts[0]?.[0] || ""}${parts[1]?.[0] || ""}`.toUpperCase();
+  return letters || "•";
+}
+
+function tapLink({ href, icon, title, subtitle, external = false }) {
+  const rel = external ? ` rel="noopener noreferrer"` : "";
+  const sub = subtitle ? `<span class="tap-sub">${escapeHtml(subtitle)}</span>` : "";
+  return `<a class="tap" href="${escapeHtml(href)}"${rel}>
+    <span class="ico-wrap">${iconSvg(icon)}</span>
+    <span class="tap-copy"><span class="title">${escapeHtml(title)}</span>${sub}</span>
+  </a>`;
+}
+
+export function renderLinkPage(model) {
+  const color = sanitizeColor(model.headerColor);
+  const logo = model.logoUrl
+    ? `<img class="linklogo" alt="" src="${escapeHtml(model.logoUrl)}" referrerpolicy="no-referrer" onerror="this.remove()">`
+    : "";
+  const taps = [];
+  if (model.directionsHref && model.address) {
+    taps.push(tapLink({
+      href: model.directionsHref,
+      icon: "map",
+      title: model.address,
+      subtitle: "Open in Maps",
+      external: true,
+    }));
+  }
+  if (model.phoneHref) {
+    taps.push(tapLink({
+      href: model.phoneHref,
+      icon: "phone",
+      title: model.phoneDisplay || "Call",
+      subtitle: "Tap to call",
+    }));
+  }
+  if (model.emailHref) {
+    taps.push(tapLink({
+      href: model.emailHref,
+      icon: "email",
+      title: "Email",
+      subtitle: model.email,
+    }));
+  }
+  if (model.websiteHref) {
+    taps.push(tapLink({
+      href: model.websiteHref,
+      icon: "website",
+      title: "Website",
+      subtitle: model.websiteHref.replace(/^https?:\/\//, ""),
+      external: true,
+    }));
+  }
+  for (const link of model.links || []) {
+    taps.push(tapLink({
+      href: link.href,
+      icon: link.icon,
+      title: link.title,
+      subtitle: link.subtitle,
+      external: link.href.startsWith("http"),
+    }));
+  }
+  const status = model.unavailable
+    ? `<p class="linkstatus">${UPDATING_MESSAGE}</p>
+      <p class="fine">Share the Google Sheet as anyone with the link, Viewer. The buttons fill in after that. Nothing else has to be published.</p>`
+    : "";
+  const empty = !model.unavailable && taps.length === 0 ? `<p class="empty">${EMPTY_MESSAGE}</p>` : "";
+  const stale = model.stale ? `<p class="stale">Showing the last saved links.</p>` : "";
+  return `<div class="linkpage" data-state="${model.unavailable ? "updating" : "ready"}" style="--header:${escapeHtml(color)}">
+    <header class="linkhead">
+      <div class="mark">${logo}<span class="initials">${escapeHtml(initials(model.orgName))}</span></div>
+      <h1>${escapeHtml(model.orgName)}</h1>
+      ${model.tagline ? `<p class="linktag">${escapeHtml(model.tagline)}</p>` : ""}
+    </header>
+    <div class="linkbody">
+      ${stale}
+      ${status}
+      ${taps.length ? `<nav class="taps" aria-label="Links">${taps.join("")}</nav>` : ""}
+      ${empty}
+    </div>
+    <footer class="madewith"><a href="./">Made with PageLink</a></footer>
+  </div>`;
+}
+
 export function renderPage(model) {
+  if (model.layout === "card") return renderLinkPage(model);
   const logo = model.logoUrl
     ? `<img class="logo" alt="" src="${escapeHtml(model.logoUrl)}" referrerpolicy="no-referrer">`
     : "";
@@ -166,7 +271,8 @@ export function renderHome() {
     <h1>One link that stays current.</h1>
     <p class="tagline">Facebook limits many Pages to two posts with a link each month. PageLink is a single link for your bio. It lists this week's livestream, events, or booking info, and you change those in a Google Sheet you own.</p>
     <p>It does not post to Facebook. It does not count visitors. There is no PageLink login. Anyone you make an editor of the sheet can update it.</p>
-    <p><a class="action" href="example">See the EXAMPLE page</a></p>
+    <p><a class="action" href="memorial-baptist">Memorial Baptist Church</a></p>
+    <p><a class="action secondary" href="example">See the EXAMPLE page</a></p>
   </article>
 
   <section class="card" id="setup">

@@ -11,10 +11,10 @@ import { isActiveOn, todayInTimeZone } from "../js/dates.js";
 import { loadSheetPair } from "../js/load.js";
 import { CAPTION_BIO, CAPTION_BOOK, EMPTY_MESSAGE, SHARING_ERROR, UPDATING_MESSAGE } from "../js/messages.js";
 import { buildPageModel } from "../js/model.js";
-import { parseRoute, suggestSlug } from "../js/paths.js";
+import { parseRoute, sheetIdFromQuery, suggestSlug } from "../js/paths.js";
 import { planMonth } from "../js/planner.js";
 import { qrPng } from "../js/qr.js";
-import { renderAdmin, renderHome, renderPage, renderSetupResult, renderUpdating } from "../js/render.js";
+import { renderAdmin, renderHome, renderLinkPage, renderPage, renderSetupResult, renderUpdating } from "../js/render.js";
 import { parseSheetInput, sheetCsvUrls } from "../js/sheets.js";
 import { submitSetup } from "../js/setup.js";
 
@@ -521,6 +521,69 @@ describe("sheet template", () => {
     assert.equal(church.getWorksheet("Settings").getCell("B7").value, "pine");
     assert.equal(service.getWorksheet("Settings").getCell("B7").value, "ember");
   });
+});
+
+test("Memorial Baptist sheet rows hide FALSE, sort by Order, and use the navy link layout", () => {
+  const settings = [
+    "Key,Value",
+    "Title,Memorial Baptist Church",
+    "Tagline,You're among friends.",
+    'Address,"100 Church St, Ocala, FL"',
+    "Phone,352-555-0142",
+    "HeaderColor,#223855",
+    "LogoURL,https://example.com/logo.png",
+    "Website,https://memorial.example",
+    "Email,office@example.com",
+  ].join("\n");
+  const links = [
+    "Order,Show,Label,Subtitle,URL,Icon",
+    "2,TRUE,Watch,Sunday service,https://example.com/watch,play",
+    "1,TRUE,Visit,Come see us,https://example.com/visit,map",
+    "3,FALSE,Hidden row,Secret,https://example.com/hidden,heart",
+    "4,TRUE,Bad button,nope,javascript:alert(1),message",
+  ].join("\n");
+  const model = buildPageModel(settings, links, { now: NOW });
+  assert.equal(model.layout, "card");
+  assert.equal(model.orgName, "Memorial Baptist Church");
+  assert.equal(model.tagline, "You're among friends.");
+  assert.equal(model.headerColor, "#223855");
+  assert.equal(model.logoUrl, "https://example.com/logo.png");
+  assert.equal(model.phoneHref, "tel:3525550142");
+  assert.match(model.directionsHref, /google\.com\/maps/);
+  assert.deepEqual(model.links.map((link) => link.title), ["Visit", "Watch"]);
+  assert.equal(model.links[0].icon, "map");
+  assert.equal(model.links[0].subtitle, "Come see us");
+  const html = renderPage(model);
+  assert.match(html, /Made with PageLink/);
+  assert.match(html, /among friends/);
+  assert.match(html, /#223855/);
+  assert.match(html, /class="tap"/);
+  assert.doesNotMatch(html, /Hidden row/);
+  assert.doesNotMatch(html, /href="javascript:/i);
+  const fallback = renderUpdating({
+    layout: "card",
+    title: "Memorial Baptist Church",
+    tagline: "You're among friends.",
+    headerColor: "#223855",
+  });
+  assert.match(fallback, /Links are loading \/ unavailable/);
+  assert.match(fallback, /Memorial Baptist Church/);
+  assert.match(fallback, /Made with PageLink/);
+  assert.equal(fallback.includes("Hidden row"), false);
+  assert.equal(renderLinkPage(model).includes("Visit"), true);
+});
+
+test("the memorial-baptist instance points at the church sheet and accepts ?sheet=", () => {
+  const config = JSON.parse(read("data/config.json"));
+  const church = config.pages.find((page) => page.slug === "memorial-baptist");
+  assert.equal(church.sheetId, "1zADZ08dy4UzIbJKK9gGuMWLsLTHbWGvMVvmwv6p8F4I");
+  assert.equal(church.layout, "card");
+  assert.equal(church.headerColor, "#223855");
+  const urls = sheetCsvUrls({ id: church.sheetId, published: false });
+  assert.match(urls.links, /gviz\/tq\?tqx=out:csv&sheet=Links/);
+  assert.match(urls.settings, /sheet=Settings/);
+  assert.equal(sheetIdFromQuery("?sheet=1zADZ08dy4UzIbJKK9gGuMWLsLTHbWGvMVvmwv6p8F4I"), church.sheetId);
+  assert.equal(sheetIdFromQuery("?/memorial-baptist"), "");
 });
 
 test("the home page and README tell a volunteer how to share the sheet", () => {

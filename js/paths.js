@@ -33,6 +33,15 @@ export function reservedSlugs() {
   return RESERVED;
 }
 
+export function sheetIdFromQuery(search) {
+  const raw = String(search ?? "");
+  if (raw.startsWith("?/")) return "";
+  const params = new URLSearchParams(raw.startsWith("?") ? raw.slice(1) : raw);
+  const id = params.get("sheet") || "";
+  if (!/^[a-zA-Z0-9-_]{10,}$/.test(id)) return "";
+  return id;
+}
+
 export function joinUrl(origin, basePath, routePath) {
   const base = basePath.endsWith("/") ? basePath : `${basePath}/`;
   const route = String(routePath).replace(/^\//, "");

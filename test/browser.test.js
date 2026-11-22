@@ -175,6 +175,20 @@ test("phone layout, buttons, cookies, and the EXAMPLE page", { timeout: 60000 },
     assert.ok(home.details.scrollWidth <= home.details.clientWidth + 1);
     assert.ok(home.details.buttons.every((button) => button.height >= 44));
     home.ws.close();
+
+    const church = await openPage(debugPort, `http://127.0.0.1:${port}/memorial-baptist`);
+    assert.match(church.details.text, /Memorial Baptist Church/);
+    assert.match(church.details.text, /You're among friends\./);
+    assert.match(church.details.text, /Links are loading \/ unavailable/);
+    assert.match(church.details.text, /Made with PageLink/);
+    assert.equal(church.details.cookie, "");
+    assert.ok(church.details.scrollWidth <= church.details.clientWidth + 1);
+    const allowed = new Set(["127.0.0.1", "docs.google.com", "accounts.google.com"]);
+    for (const host of church.hosts) {
+      const name = host.split(":")[0];
+      assert.equal(allowed.has(name), true, host);
+    }
+    church.ws.close();
   } finally {
     server.kill("SIGTERM");
     chrome.kill("SIGKILL");

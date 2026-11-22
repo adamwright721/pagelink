@@ -12,6 +12,7 @@ import {
   renderSetupResult,
   renderUpdating,
 } from "./render.js";
+import { sheetIdFromQuery } from "./paths.js";
 import { sheetCsvUrls } from "./sheets.js";
 import { submitSetup } from "./setup.js";
 
@@ -38,6 +39,26 @@ function wireCopy() {
   });
 }
 
+async function loadConfig() {
+  try {
+    const response = await fetch("data/config.json", { cache: "no-store" });
+    if (!response.ok) throw new Error("config");
+    return await response.json();
+  } catch {
+    return null;
+  }
+}
+
+function hintFromPage(page) {
+  if (!page) return {};
+  return {
+    layout: page.layout || (page.sheetId ? "card" : ""),
+    title: page.title || "",
+    tagline: page.tagline || "",
+    headerColor: page.headerColor || "",
+  };
+}
+
 async function showOrg(route, basePath) {
   app.innerHTML = renderLoading();
   const now = Date.now();
@@ -46,20 +67,20 @@ async function showOrg(route, basePath) {
   let cacheKey = "";
   let example = false;
   let pagePath = "";
+  let hint = {};
+  const config = await loadConfig();
 
   if (route.sheetId) {
+    const known = (config?.pages || []).find((item) => item.sheetId === route.sheetId);
     const urls = sheetCsvUrls({ id: route.sheetId, published: route.sheetId.startsWith("2PACX-") });
     linksUrl = urls.links;
     settingsUrl = urls.settings;
     cacheKey = `pagelink:v1:sheet:${route.sheetId}`;
-    pagePath = `p/${encodeURIComponent(route.sheetId)}`;
+    pagePath = known?.slug || `p/${encodeURIComponent(route.sheetId)}`;
+    hint = hintFromPage(known);
+    example = Boolean(known?.example);
   } else {
-    let config;
-    try {
-      const response = await fetch("data/config.json", { cache: "no-store" });
-      if (!response.ok) throw new Error("config");
-      config = await response.json();
-    } catch {
+    if (!config) {
       app.innerHTML = renderMissing();
       return;
     }
@@ -68,8 +89,15 @@ async function showOrg(route, basePath) {
       app.innerHTML = renderMissing();
       return;
     }
-    linksUrl = page.links;
-    settingsUrl = page.settings;
+    hint = hintFromPage(page);
+    if (page.sheetId) {
+      const urls = sheetCsvUrls({ id: page.sheetId, published: String(page.sheetId).startsWith("2PACX-") });
+      linksUrl = urls.links;
+      settingsUrl = urls.settings;
+    } else {
+      linksUrl = page.links;
+      settingsUrl = page.settings;
+    }
     example = Boolean(page.example);
     cacheKey = `pagelink:v1:slug:${page.slug}`;
     pagePath = encodeURIComponent(page.slug);
@@ -84,8 +112,8 @@ async function showOrg(route, basePath) {
     store: browserStore(),
   });
   if (loaded.error || !loaded.data) {
-    app.innerHTML = renderUpdating();
-    document.title = "Links are being updated · PageLink";
+    app.innerHTML = renderUpdating(hint);
+    document.title = `${hint.title || "Links"} · PageLink`;
     return;
   }
 
@@ -97,10 +125,13 @@ async function showOrg(route, basePath) {
     stale: loaded.stale,
   });
   if (model.fatal) {
-    app.innerHTML = renderUpdating();
-    document.title = "Links are being updated · PageLink";
+    app.innerHTML = renderUpdating(hint);
+    document.title = `${hint.title || "Links"} · PageLink`;
     return;
   }
+  if (hint.title && (!model.orgName || model.orgName === "Links")) model.orgName = hint.title;
+  if (hint.tagline && !model.tagline) model.tagline = hint.tagline;
+  if (hint.headerColor && model.layout === "card" && !model.headerColor) model.headerColor = hint.headerColor;
   model.stale = loaded.stale;
   model.pageUrl = pageUrl;
   model.pagePath = pagePath;
@@ -165,6 +196,11 @@ function showHome(basePath) {
 async function boot() {
   const basePath = siteBase();
   const route = parseRoute(location.pathname, basePath);
+  const querySheet = sheetIdFromQuery(location.search);
+  if (querySheet && route.name === "home") {
+    await showOrg({ name: "page", sheetId: querySheet, admin: false }, basePath);
+    return;
+  }
   if (route.name === "home") {
     showHome(basePath);
     return;

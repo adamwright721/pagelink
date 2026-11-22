@@ -4,7 +4,7 @@ export const SHARING_ERROR =
 export const NOT_A_SHEET_ERROR =
   "Paste the Google Sheet link from the address bar. It looks like https://docs.google.com/spreadsheets/d/…";
 
-export const UPDATING_MESSAGE = "Links are being updated.";
+export const UPDATING_MESSAGE = "Links are loading / unavailable";
 
 export const EMPTY_MESSAGE = "No links this week.";
 
