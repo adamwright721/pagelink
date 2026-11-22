@@ -3,7 +3,7 @@ import { isActiveOn, parseDate, todayInTimeZone } from "./dates.js";
 import { EMPTY_MESSAGE, MAX_ACTIVE } from "./messages.js";
 
 const ACCENTS = new Set(["pine", "navy", "ember"]);
-const ALLOWED_PROTOCOLS = new Set(["http:", "https:", "tel:", "sms:"]);
+const ALLOWED_PROTOCOLS = new Set(["http:", "https:", "tel:", "sms:", "mailto:"]);
 
 export function parseSettings(csvText) {
   const rows = parseCsv(csvText);

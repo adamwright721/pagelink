@@ -179,11 +179,14 @@ test("phone layout, buttons, cookies, and the EXAMPLE page", { timeout: 60000 },
     const church = await openPage(debugPort, `http://127.0.0.1:${port}/memorial-baptist`);
     assert.match(church.details.text, /Memorial Baptist Church/);
     assert.match(church.details.text, /You're among friends\./);
-    assert.match(church.details.text, /Links are loading \/ unavailable/);
+    assert.match(church.details.text, /Schedule a Visit/);
+    assert.match(church.details.text, /3693 SE 95th St/);
+    assert.match(church.details.text, /\(352\) 245-8326/);
     assert.match(church.details.text, /Made with PageLink/);
+    assert.doesNotMatch(church.details.text, /Links are loading \/ unavailable/);
     assert.equal(church.details.cookie, "");
     assert.ok(church.details.scrollWidth <= church.details.clientWidth + 1);
-    const allowed = new Set(["127.0.0.1", "docs.google.com", "accounts.google.com"]);
+    const allowed = new Set(["127.0.0.1", "docs.google.com", "accounts.google.com", "irp-cdn.multiscreensite.com"]);
     for (const host of church.hosts) {
       const name = host.split(":")[0];
       assert.equal(allowed.has(name), true, host);

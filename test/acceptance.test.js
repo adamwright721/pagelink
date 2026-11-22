@@ -573,16 +573,26 @@ test("Memorial Baptist sheet rows hide FALSE, sort by Order, and use the navy li
   assert.equal(renderLinkPage(model).includes("Visit"), true);
 });
 
+test("a mailto link on a card sheet is kept", () => {
+  const model = buildPageModel(
+    "Title,Church\n",
+    "Order,Show,Label,Subtitle,URL,Icon\n1,TRUE,Email,,mailto:office@example.com,email\n",
+    { now: NOW },
+  );
+  assert.equal(model.links[0].href, "mailto:office@example.com");
+  assert.equal(model.links[0].icon, "email");
+});
+
 test("the memorial-baptist instance points at the church sheet and accepts ?sheet=", () => {
   const config = JSON.parse(read("data/config.json"));
   const church = config.pages.find((page) => page.slug === "memorial-baptist");
-  assert.equal(church.sheetId, "1zADZ08dy4UzIbJKK9gGuMWLsLTHbWGvMVvmwv6p8F4I");
+  assert.equal(church.sheetId, "1EMX9zQYWu5XymeVWwLBFmxnTp6Gajq7tK05byHkjHHs");
   assert.equal(church.layout, "card");
   assert.equal(church.headerColor, "#223855");
   const urls = sheetCsvUrls({ id: church.sheetId, published: false });
   assert.match(urls.links, /gviz\/tq\?tqx=out:csv&sheet=Links/);
   assert.match(urls.settings, /sheet=Settings/);
-  assert.equal(sheetIdFromQuery("?sheet=1zADZ08dy4UzIbJKK9gGuMWLsLTHbWGvMVvmwv6p8F4I"), church.sheetId);
+  assert.equal(sheetIdFromQuery("?sheet=1EMX9zQYWu5XymeVWwLBFmxnTp6Gajq7tK05byHkjHHs"), church.sheetId);
   assert.equal(sheetIdFromQuery("?/memorial-baptist"), "");
 });
 

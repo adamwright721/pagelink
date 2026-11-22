@@ -105,9 +105,9 @@ If the sheet is later made private, a phone that already opened the page keeps t
 
 ## Memorial Baptist Church
 
-The first live church page is `memorial-baptist`. It reads Google Sheet `1zADZ08dy4UzIbJKK9gGuMWLsLTHbWGvMVvmwv6p8F4I` through the gviz CSV addresses for the Links and Settings tabs. The Planner tab stays in the sheet and is not shown on the page.
+The first live church page is `memorial-baptist`. It reads Google Sheet `1EMX9zQYWu5XymeVWwLBFmxnTp6Gajq7tK05byHkjHHs` through the gviz CSV addresses for the Links and Settings tabs. The Planner tab stays in the sheet and is not shown on the page.
 
-Until that sheet is shared as **Anyone with the link → Viewer**, the page shows **Links are loading / unavailable** with the church name and the tagline "You're among friends." After it is shared, hidden rows (`Show` is FALSE) drop off, and the rest sort by `Order`.
+That sheet is shared as **Anyone with the link → Viewer**, so the page reads the live rows. Hidden rows (`Show` is FALSE) drop off, and the rest sort by `Order`. If sharing is turned off later, the page shows **Links are loading / unavailable**.
 
 Links columns: `Order`, `Show`, `Label`, `Subtitle`, `URL`, `Icon`. Icons: map, clock, heart, message, people, play, live, directions, email, facebook.
 

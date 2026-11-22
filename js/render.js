@@ -118,9 +118,11 @@ function tapLink({ href, icon, title, subtitle, external = false }) {
 
 export function renderLinkPage(model) {
   const color = sanitizeColor(model.headerColor);
+  const links = model.links || [];
+  const hasEmailLink = links.some((link) => link.icon === "email" || String(link.href).startsWith("mailto:"));
   const logo = model.logoUrl
     ? `<img class="linklogo" alt="" src="${escapeHtml(model.logoUrl)}" referrerpolicy="no-referrer" onerror="this.remove()">`
-    : "";
+    : `<div class="mark"><span class="initials">${escapeHtml(initials(model.orgName))}</span></div>`;
   const taps = [];
   if (model.directionsHref && model.address) {
     taps.push(tapLink({
@@ -139,7 +141,7 @@ export function renderLinkPage(model) {
       subtitle: "Tap to call",
     }));
   }
-  if (model.emailHref) {
+  if (model.emailHref && !hasEmailLink) {
     taps.push(tapLink({
       href: model.emailHref,
       icon: "email",
@@ -156,7 +158,7 @@ export function renderLinkPage(model) {
       external: true,
     }));
   }
-  for (const link of model.links || []) {
+  for (const link of links) {
     taps.push(tapLink({
       href: link.href,
       icon: link.icon,
@@ -173,7 +175,7 @@ export function renderLinkPage(model) {
   const stale = model.stale ? `<p class="stale">Showing the last saved links.</p>` : "";
   return `<div class="linkpage" data-state="${model.unavailable ? "updating" : "ready"}" style="--header:${escapeHtml(color)}">
     <header class="linkhead">
-      <div class="mark">${logo}<span class="initials">${escapeHtml(initials(model.orgName))}</span></div>
+      ${logo}
       <h1>${escapeHtml(model.orgName)}</h1>
       ${model.tagline ? `<p class="linktag">${escapeHtml(model.tagline)}</p>` : ""}
     </header>
