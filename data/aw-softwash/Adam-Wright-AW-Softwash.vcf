@@ -1,0 +1,16 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Wright;Adam;;;
+FN:Adam Wright
+ORG:A&W Softwash\, LLC
+TITLE:Owner
+TEL;TYPE=WORK,VOICE,pref:+13522390534
+TEL;TYPE=WORK,TEXT:+13527555519
+EMAIL;TYPE=WORK,INTERNET:info@awsoftwash.com
+ADR;TYPE=WORK:;;3121 SE 103rd Lane;Ocala;FL;34480;USA
+URL;TYPE=WORK:https://www.awsoftwash.com
+X-SOCIALPROFILE;TYPE=facebook:https://www.facebook.com/awsoftwash
+X-SOCIALPROFILE;TYPE=instagram:https://www.instagram.com/awsoftwash
+X-SOCIALPROFILE;TYPE=youtube:https://www.youtube.com/@awsoftwash
+NOTE:Soft washing for roofs\, houses\, driveways and pavers in Ocala and Marion County. Call (352) 239-0534\; texting only (352) 755-5519.
+END:VCARD

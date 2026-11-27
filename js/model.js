@@ -103,9 +103,22 @@ function cell(row, index) {
   return String(row[index] ?? "").trim();
 }
 
+export function isSafeRelativeUrl(raw) {
+  const value = String(raw ?? "").trim();
+  if (!value || value.startsWith("//") || value.includes("\\") || value.includes("..")) return false;
+  if (/[\u0000-\u0020]/.test(value)) return false;
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(value)) return false;
+  return /^(data|assets)\//.test(value);
+}
+
+function isAllowedLogoUrl(href) {
+  return href.startsWith("https://") || isSafeRelativeUrl(href);
+}
+
 export function classifyUrl(raw) {
   const trimmed = String(raw ?? "").trim();
   if (!trimmed) return { ok: false, reason: "missing URL" };
+  if (isSafeRelativeUrl(trimmed)) return { ok: true, href: trimmed };
   if (/[\u0000-\u0020]/.test(trimmed)) {
     return { ok: false, reason: "URL must start with http, https, tel, or sms" };
   }
@@ -167,7 +180,7 @@ function buildCardModel(settings, records, options, now, today, timezone) {
   let logoUrl = "";
   if (logoSource) {
     const logo = classifyUrl(logoSource);
-    if (logo.ok && logo.href.startsWith("https://")) logoUrl = logo.href;
+    if (logo.ok && isAllowedLogoUrl(logo.href)) logoUrl = logo.href;
     else {
       problems.push({
         row: null,
@@ -228,6 +241,7 @@ function buildCardModel(settings, records, options, now, today, timezone) {
     example: Boolean(options.example) || orgName.toUpperCase().startsWith("EXAMPLE"),
     orgName,
     tagline: settingValue(settings, "tagline"),
+    serviceArea: settingValue(settings, "service_area", "servicearea"),
     accent: "navy",
     headerColor: sanitizeColor(settingValue(settings, "headercolor", "header_color")),
     logoUrl,
@@ -290,7 +304,7 @@ export function buildPageModel(settingsText, linksText, options = {}) {
   let logoUrl = "";
   if (settings.logo_url) {
     const logo = classifyUrl(settings.logo_url);
-    if (logo.ok && logo.href.startsWith("https://")) logoUrl = logo.href;
+    if (logo.ok && isAllowedLogoUrl(logo.href)) logoUrl = logo.href;
     else {
       problems.push({
         row: null,

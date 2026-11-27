@@ -13,6 +13,15 @@
       "title": "Memorial Baptist Church",
       "tagline": "You're among friends.",
       "headerColor": "#223855"
+    },
+    {
+      "slug": "aw-softwash",
+      "layout": "card",
+      "title": "A&W Softwash, LLC",
+      "tagline": "Soft washing for roofs, houses, driveways and pavers.",
+      "headerColor": "#143D66",
+      "links": "data/aw-softwash/links.csv",
+      "settings": "data/aw-softwash/settings.csv"
     }
   ]
 }

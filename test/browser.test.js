@@ -86,7 +86,14 @@ async function openPage(debugPort, url) {
     if (message.method !== "Network.requestWillBeSent") return;
     const requestUrl = message.params.request.url;
     if (requestUrl.startsWith("data:") || requestUrl.startsWith("blob:")) return;
-    hosts.add(new URL(requestUrl).host);
+    let parsed;
+    try {
+      parsed = new URL(requestUrl);
+    } catch {
+      return;
+    }
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return;
+    hosts.add(parsed.host);
   });
   await send("Page.navigate", { url });
   const started = Date.now();
@@ -97,7 +104,7 @@ async function openPage(debugPort, url) {
         const ready = document.querySelector("[data-state='ready'], [data-state='admin'], [data-state='updating'], #setup-form");
         if (!ready) return null;
         const doc = document.documentElement;
-        const nodes = [...document.querySelectorAll("a.action, button, .links a")];
+        const nodes = [...document.querySelectorAll("a.action, button, .links a, a.tap")];
         return {
           scrollWidth: doc.scrollWidth,
           clientWidth: doc.clientWidth,
@@ -108,7 +115,7 @@ async function openPage(debugPort, url) {
             const box = el.getBoundingClientRect();
             return { text: el.innerText.trim(), height: box.height, href: el.getAttribute("href") || "" };
           }),
-          titles: [...document.querySelectorAll(".links .title")].map((el) => el.textContent),
+          titles: [...document.querySelectorAll(".links .title, .tap .title")].map((el) => el.textContent),
           example: Boolean(document.querySelector(".example-flag")),
           qr: document.querySelector(".qr-img")?.getAttribute("src") || "",
         };
@@ -192,6 +199,36 @@ test("phone layout, buttons, cookies, and the EXAMPLE page", { timeout: 60000 },
       assert.equal(allowed.has(name), true, host);
     }
     church.ws.close();
+
+    const aw = await openPage(debugPort, `http://127.0.0.1:${port}/aw-softwash`);
+    assert.ok(aw.details, "aw-softwash page rendered");
+    assert.match(aw.details.text, /A&W Softwash, LLC/);
+    assert.match(aw.details.text, /Soft washing for roofs, houses, driveways and pavers\./);
+    assert.match(aw.details.text, /Serving Ocala, Belleview & Marion County, FL\./);
+    assert.deepEqual(aw.details.titles, [
+      "Call (352) 239-0534",
+      "Text (352) 755-5519",
+      "Save contact",
+      "Email",
+      "Facebook",
+      "Instagram",
+      "TikTok",
+      "YouTube",
+      "Website",
+      "Free estimate",
+    ]);
+    assert.ok(aw.details.buttons.some((button) => button.href === "tel:+13522390534" && button.height >= 44));
+    assert.ok(aw.details.buttons.some((button) => button.href === "sms:+13527555519" && button.height >= 44));
+    assert.ok(aw.details.buttons.some((button) => button.href === "data/aw-softwash/Adam-Wright-AW-Softwash.vcf" && button.height >= 44));
+    assert.ok(aw.details.buttons.some((button) => button.href === "https://www.awsoftwash.com/request-a-quote" && button.height >= 44));
+    assert.ok(aw.details.buttons.every((button) => button.height >= 44));
+    assert.doesNotMatch(aw.details.text, /3121/);
+    assert.doesNotMatch(aw.details.text, /103rd/);
+    assert.doesNotMatch(aw.details.text, /Links are loading \/ unavailable/);
+    assert.equal(aw.details.cookie, "");
+    assert.ok(aw.details.scrollWidth <= aw.details.clientWidth + 1);
+    assert.equal([...aw.hosts].every((host) => host.split(":")[0] === "127.0.0.1"), true, [...aw.hosts].join(","));
+    aw.ws.close();
   } finally {
     server.kill("SIGTERM");
     chrome.kill("SIGKILL");

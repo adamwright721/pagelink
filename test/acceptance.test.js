@@ -10,7 +10,7 @@ import { parseCsv } from "../js/csv.js";
 import { isActiveOn, todayInTimeZone } from "../js/dates.js";
 import { loadSheetPair } from "../js/load.js";
 import { CAPTION_BIO, CAPTION_BOOK, EMPTY_MESSAGE, SHARING_ERROR, UPDATING_MESSAGE } from "../js/messages.js";
-import { buildPageModel } from "../js/model.js";
+import { buildPageModel, classifyUrl, isSafeRelativeUrl } from "../js/model.js";
 import { parseRoute, sheetIdFromQuery, suggestSlug } from "../js/paths.js";
 import { planMonth } from "../js/planner.js";
 import { qrPng } from "../js/qr.js";
@@ -581,6 +581,73 @@ test("a mailto link on a card sheet is kept", () => {
   );
   assert.equal(model.links[0].href, "mailto:office@example.com");
   assert.equal(model.links[0].icon, "email");
+});
+
+test("card pages can use a local data/ file URL, such as a vCard or logo", () => {
+  assert.equal(isSafeRelativeUrl("data/demo/card.vcf"), true);
+  assert.equal(isSafeRelativeUrl("assets/logo.png"), true);
+  assert.equal(isSafeRelativeUrl("data:text/html,alert(1)"), false);
+  assert.equal(isSafeRelativeUrl("../secrets.vcf"), false);
+  assert.equal(classifyUrl("javascript:alert(1)").ok, false);
+  const model = buildPageModel(
+    "Title,Biz\nLogoURL,data/demo/logo.png\n",
+    "Order,Show,Label,Subtitle,URL,Icon\n1,TRUE,Save contact,,data/demo/card.vcf,contact\n",
+    { now: NOW },
+  );
+  assert.equal(model.layout, "card");
+  assert.equal(model.logoUrl, "data/demo/logo.png");
+  assert.equal(model.links[0].href, "data/demo/card.vcf");
+  assert.equal(model.links[0].icon, "contact");
+  assert.match(renderPage(model), /href="data\/demo\/card\.vcf"/);
+});
+
+test("the aw-softwash instance reads local CSV files and shows all ten buttons, with no street address", () => {
+  const config = JSON.parse(read("data/config.json"));
+  const church = config.pages.find((page) => page.slug === "memorial-baptist");
+  assert.equal(church.sheetId, "1EMX9zQYWu5XymeVWwLBFmxnTp6Gajq7tK05byHkjHHs");
+  const page = config.pages.find((item) => item.slug === "aw-softwash");
+  assert.ok(page);
+  assert.equal(page.sheetId, undefined);
+  assert.equal(page.layout, "card");
+  assert.equal(page.headerColor, "#143D66");
+  assert.equal(page.links, "data/aw-softwash/links.csv");
+  assert.equal(page.settings, "data/aw-softwash/settings.csv");
+  const model = buildPageModel(read(page.settings), read(page.links), { now: NOW });
+  assert.equal(model.layout, "card");
+  assert.equal(model.orgName, "A&W Softwash, LLC");
+  assert.equal(model.tagline, "Soft washing for roofs, houses, driveways and pavers.");
+  assert.equal(model.serviceArea, "Serving Ocala, Belleview & Marion County, FL.");
+  assert.equal(model.headerColor, "#143D66");
+  assert.equal(model.logoUrl, "data/aw-softwash/logo.png");
+  assert.equal(model.address, "");
+  assert.equal(model.phoneHref, "");
+  assert.equal(model.directionsHref, "");
+  assert.deepEqual(model.links.map((link) => link.title), [
+    "Call (352) 239-0534",
+    "Text (352) 755-5519",
+    "Save contact",
+    "Email",
+    "Facebook",
+    "Instagram",
+    "TikTok",
+    "YouTube",
+    "Website",
+    "Free estimate",
+  ]);
+  assert.equal(model.links[0].href, "tel:+13522390534");
+  assert.equal(model.links[1].href, "sms:+13527555519");
+  assert.equal(model.links[1].subtitle, "Texting only");
+  assert.equal(model.links[2].href, "data/aw-softwash/Adam-Wright-AW-Softwash.vcf");
+  assert.equal(model.links[3].href, "mailto:info@awsoftwash.com");
+  assert.equal(model.links[9].href, "https://www.awsoftwash.com/request-a-quote");
+  const html = renderPage(model);
+  assert.match(html, /Serving Ocala, Belleview &amp; Marion County, FL\./);
+  assert.match(html, /request-a-quote/);
+  assert.match(html, /Adam-Wright-AW-Softwash\.vcf/);
+  assert.doesNotMatch(html, /3121/);
+  assert.doesNotMatch(html, /103rd/);
+  assert.doesNotMatch(html, /34480/);
+  assert.equal((html.match(/class="tap"/g) || []).length, 10);
 });
 
 test("the memorial-baptist instance points at the church sheet and accepts ?sheet=", () => {

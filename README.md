@@ -159,6 +159,8 @@ The sample rows are dated this month on purpose. Row 4 is `N` so you can see the
 
 `data/config.json` points the address `example` at sample CSV files. The name is **EXAMPLE Community Church**. Two rows are bad on purpose (a missing title, and a `javascript:` link) so `/example/admin-check` has something to show. Those rows are not on the public page. A future event and an old picnic are hidden because of their dates.
 
+A page can also run from local CSV files in this repository, with no Google Sheet. Put `links` and `settings` paths in `data/config.json`, the same way the `example` and `aw-softwash` entries do. The files use the same columns as the sheet tabs. A relative URL under `data/` or `assets/` is allowed, so a Save contact button can point at a `.vcf` file in the repo. The A&W Softwash card is [https://adamwright721.github.io/pagelink/aw-softwash/](https://adamwright721.github.io/pagelink/aw-softwash/).
+
 ## Host it on GitHub Pages
 
 The site is static. GitHub Pages serves the files as they are. There is no build server and no GitHub Actions workflow.
@@ -181,7 +183,7 @@ Checked against GitHub's docs on 2026-10-20 ([GitHub Pages limits](https://docs.
 6. Leave GitHub Actions off. Do not add a build command.
 7. The file `.nojekyll` is already here so GitHub does not run Jekyll.
 8. After a minute or two the site is [https://adamwright721.github.io/pagelink/](https://adamwright721.github.io/pagelink/).
-9. The example page is [https://adamwright721.github.io/pagelink/example](https://adamwright721.github.io/pagelink/example).
+9. The example page is [https://adamwright721.github.io/pagelink/example](https://adamwright721.github.io/pagelink/example). The A&W Softwash card is [https://adamwright721.github.io/pagelink/aw-softwash/](https://adamwright721.github.io/pagelink/aw-softwash/).
 
 `index.html` and `404.html` both contain `var REPO_NAME = "pagelink"`. If you name the repository something else, change that quoted name in **both** files to the new repository name, then push again.
 

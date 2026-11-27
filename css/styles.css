@@ -295,6 +295,12 @@ input[type="url"], input[type="text"], input.url {
   font-size: 1.05rem;
 }
 
+.linkarea {
+  margin: 6px 0 0;
+  color: rgba(247, 249, 251, 0.78);
+  font-size: 0.95rem;
+}
+
 .linkbody {
   width: min(28rem, 100%);
   margin: 0 auto;

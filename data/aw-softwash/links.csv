@@ -1,0 +1,11 @@
+Order,Show,Label,Subtitle,URL,Icon
+1,TRUE,Call (352) 239-0534,,tel:+13522390534,phone
+2,TRUE,Text (352) 755-5519,Texting only,sms:+13527555519,message
+3,TRUE,Save contact,,data/aw-softwash/Adam-Wright-AW-Softwash.vcf,contact
+4,TRUE,Email,,mailto:info@awsoftwash.com,email
+5,TRUE,Facebook,,https://www.facebook.com/awsoftwash,facebook
+6,TRUE,Instagram,,https://www.instagram.com/awsoftwash,instagram
+7,TRUE,TikTok,,https://www.tiktok.com/@awsoftwash,tiktok
+8,TRUE,YouTube,,https://www.youtube.com/@awsoftwash,youtube
+9,TRUE,Website,,https://www.awsoftwash.com,website
+10,TRUE,Free estimate,,https://www.awsoftwash.com/request-a-quote,estimate

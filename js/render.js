@@ -178,6 +178,7 @@ export function renderLinkPage(model) {
       ${logo}
       <h1>${escapeHtml(model.orgName)}</h1>
       ${model.tagline ? `<p class="linktag">${escapeHtml(model.tagline)}</p>` : ""}
+      ${model.serviceArea ? `<p class="linkarea">${escapeHtml(model.serviceArea)}</p>` : ""}
     </header>
     <div class="linkbody">
       ${stale}

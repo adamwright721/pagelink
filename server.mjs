@@ -17,6 +17,8 @@ const TYPES = {
   ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   ".md": "text/markdown; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
+  ".vcf": "text/vcard; charset=utf-8",
+  ".vcard": "text/vcard; charset=utf-8",
 };
 
 function resolveFile(urlPath) {
@@ -27,11 +29,12 @@ function resolveFile(urlPath) {
   return full;
 }
 
-function send(res, status, body, type) {
+function send(res, status, body, type, extraHeaders = {}) {
   res.writeHead(status, {
     "Content-Type": type,
     "Cache-Control": "no-cache",
     "X-Content-Type-Options": "nosniff",
+    ...extraHeaders,
   });
   res.end(body);
 }
@@ -55,8 +58,13 @@ const server = http.createServer((req, res) => {
       return;
     }
   }
-  const type = TYPES[path.extname(target)] || "application/octet-stream";
-  send(res, 200, fs.readFileSync(target), type);
+  const ext = path.extname(target);
+  const type = TYPES[ext] || "application/octet-stream";
+  const headers = {};
+  if (ext === ".vcf" || ext === ".vcard") {
+    headers["Content-Disposition"] = `inline; filename="${path.basename(target)}"`;
+  }
+  send(res, 200, fs.readFileSync(target), type, headers);
 });
 
 server.listen(PORT, "0.0.0.0", () => {
