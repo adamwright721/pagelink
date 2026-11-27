@@ -639,10 +639,10 @@ test("the aw-softwash instance reads local CSV files and shows all ten buttons, 
   assert.equal(model.links[1].subtitle, "Texting only");
   assert.equal(model.links[2].href, "data/aw-softwash/Adam-Wright-AW-Softwash.vcf");
   assert.equal(model.links[3].href, "mailto:info@awsoftwash.com");
-  assert.equal(model.links[9].href, "https://www.awsoftwash.com/request-a-quote");
+  assert.equal(model.links[9].href, "https://zolato.ai/f/k3O9w2vwu11uFL2uZp4bq5NG");
   const html = renderPage(model);
   assert.match(html, /Serving Ocala, Belleview &amp; Marion County, FL\./);
-  assert.match(html, /request-a-quote/);
+  assert.match(html, /zolato\.ai\/f\/k3O9w2vwu11uFL2uZp4bq5NG/);
   assert.match(html, /Adam-Wright-AW-Softwash\.vcf/);
   assert.doesNotMatch(html, /3121/);
   assert.doesNotMatch(html, /103rd/);

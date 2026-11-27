@@ -220,7 +220,7 @@ test("phone layout, buttons, cookies, and the EXAMPLE page", { timeout: 60000 },
     assert.ok(aw.details.buttons.some((button) => button.href === "tel:+13522390534" && button.height >= 44));
     assert.ok(aw.details.buttons.some((button) => button.href === "sms:+13527555519" && button.height >= 44));
     assert.ok(aw.details.buttons.some((button) => button.href === "data/aw-softwash/Adam-Wright-AW-Softwash.vcf" && button.height >= 44));
-    assert.ok(aw.details.buttons.some((button) => button.href === "https://www.awsoftwash.com/request-a-quote" && button.height >= 44));
+    assert.ok(aw.details.buttons.some((button) => button.href === "https://zolato.ai/f/k3O9w2vwu11uFL2uZp4bq5NG" && button.height >= 44));
     assert.ok(aw.details.buttons.every((button) => button.height >= 44));
     assert.doesNotMatch(aw.details.text, /3121/);
     assert.doesNotMatch(aw.details.text, /103rd/);
